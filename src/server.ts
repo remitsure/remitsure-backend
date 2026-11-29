@@ -49,3 +49,17 @@ process.on("SIGINT", shutdown);
 process.on("SIGTERM", shutdown);
 
 await app.listen({ port: config.PORT, host: config.HOST });
+
+// One line that says what this deploy is pointed at. Never log DATABASE_URL, it holds a password.
+app.log.info(
+  {
+    version,
+    network: config.STELLAR_NETWORK,
+    rpcUrl: config.SOROBAN_RPC_URL,
+    contractId: config.REMITSURE_CONTRACT_ID ?? null,
+    indexer: indexer ? "running" : "off",
+    startLedger: config.INDEXER_START_LEDGER ?? null,
+    corsOrigins: config.CORS_ORIGINS,
+  },
+  "remitsure-backend started",
+);
