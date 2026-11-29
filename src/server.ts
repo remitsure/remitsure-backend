@@ -1,8 +1,12 @@
+import { createRequire } from "node:module";
 import { buildApp } from "./app.js";
 import { loadConfig } from "./config.js";
 import { prisma } from "./lib/db.js";
 import { createIndexer, type Indexer } from "./indexer/indexer.js";
 import { prismaReadRepository } from "./repositories/prisma.js";
+
+// package.json sits one level up from both src/server.ts and dist/server.js.
+const { version } = createRequire(import.meta.url)("../package.json") as { version: string };
 
 const config = loadConfig();
 let indexer: Indexer | undefined;
@@ -11,6 +15,7 @@ const app = await buildApp({
   repo: prismaReadRepository(prisma),
   corsOrigins: config.CORS_ORIGINS,
   logLevel: config.LOG_LEVEL,
+  version,
   checkDb: async () => {
     await prisma.$queryRaw`SELECT 1`;
     return true;
