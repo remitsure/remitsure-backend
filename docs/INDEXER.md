@@ -9,7 +9,7 @@ The contract is the source of truth. The backend only keeps a read optimised cop
 3. Apply it with `src/indexer/persist.ts` and save the cursor in the same database transaction.
 4. If nothing came back, move the cursor to the latest ledger so the next poll is cheap. Quiet progress is saved to the database about every 720 ledgers (roughly an hour), so a restart does not rescan days of empty ledgers. It is not saved more often on purpose: serverless Postgres such as Neon sleeps after 5 idle minutes and bills compute while awake, and frequent writes would keep it awake around the clock.
 
-Every write is an upsert keyed on the RPC event id, so replaying a range is safe.
+Every write is idempotent (upserts keyed on the payee address or remittance id, and status updates), so replaying a range is safe.
 
 ## First run
 

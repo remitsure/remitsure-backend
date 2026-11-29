@@ -8,11 +8,11 @@ The contract holds the money and enforces the rules. This service watches the co
 
 ## Repos
 
-| Repo                                          | What it is                                        |
-| --------------------------------------------- | ------------------------------------------------- |
-| [remitsure-contracts](../remitsure-contracts) | Soroban contract that locks, releases and refunds |
-| **remitsure-backend** (this repo)             | API, event indexer, payee directory               |
-| [remitsure-frontend](../remitsure-frontend)   | Next.js app with Stellar wallet                   |
+| Repo                                                                    | What it is                                        |
+| ----------------------------------------------------------------------- | ------------------------------------------------- |
+| [remitsure-contracts](https://github.com/remitsure/remitsure-contracts) | Soroban contract that locks, releases and refunds |
+| **remitsure-backend** (this repo)                                       | API, event indexer, payee directory               |
+| [remitsure-frontend](https://github.com/remitsure/remitsure-frontend)   | Next.js app with Stellar wallet                   |
 
 ## Stack
 
@@ -55,13 +55,19 @@ All variables are parsed and validated by `src/config.ts`. `.env.example` lists 
 
 ## Docs
 
-- [API reference](docs/API.md)
-- [How the indexer works](docs/INDEXER.md)
-- [Environment variables](.env.example)
+| Doc                               | What it covers                                          |
+| --------------------------------- | ------------------------------------------------------- |
+| [API reference](docs/API.md)      | Every endpoint, query parameter and response            |
+| [Indexer](docs/INDEXER.md)        | How contract events reach Postgres, cursor and recovery |
+| [Database schema](docs/SCHEMA.md) | Tables, columns and why they look the way they do       |
+| [Deployment](docs/DEPLOYMENT.md)  | Render, Neon, environment and keeping the service awake |
+| [Runbook](docs/RUNBOOK.md)        | What to do when the live service misbehaves             |
+| [Decisions](docs/adr/README.md)   | Architecture decision records                           |
+| [Roadmap](ROADMAP.md)             | What comes next                                         |
 
 ## Deploying
 
-`render.yaml` sets up the API on Render. The database is a free Postgres on Neon, because Render's free Postgres is suspended after 30 days. Set `DATABASE_URL` (the Neon connection string), `REMITSURE_CONTRACT_ID`, `INDEXER_START_LEDGER` and `CORS_ORIGINS` in the dashboard.
+`render.yaml` sets up the API on Render. The database is a free Postgres on Neon, because Render's free Postgres is suspended after 30 days. Set `DATABASE_URL` (the Neon connection string), `REMITSURE_CONTRACT_ID`, `INDEXER_START_LEDGER` and `CORS_ORIGINS` in the dashboard. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the full steps.
 
 ## License
 
