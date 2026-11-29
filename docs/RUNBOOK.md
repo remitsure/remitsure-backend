@@ -22,12 +22,12 @@ The latest network ledger: `curl -s -X POST https://soroban-testnet.stellar.org 
 
 ## Database unreachable
 
-Symptoms: `/health/ready` returns `"db": false`, list endpoints return `500 internal_error`. The indexer keeps polling but cannot save.
+Symptoms: `/health/ready` returns `"db": false`, list endpoints return `500 internal_error`. `/health` still answers, because the start script starts the API even when migrations cannot reach the database. The indexer keeps retrying, waiting longer after each failure up to a minute, and logs `indexer recovered` once the database is back.
 
-1. Render dashboard, `remitsure-backend`, Logs. Look for `PrismaClientInitializationError` or `Can't reach database server`.
+1. Render dashboard, `remitsure-backend`, Logs. Look for `database unreachable, starting without applying migrations`, `P1001` or `Can't reach database server`.
 2. Render, Environment: `DATABASE_URL` must point at Neon (`neon.tech`), not at a Render database.
 3. Neon dashboard: check the project is active. On the free plan the monthly compute allowance can run out, and Neon then refuses connections until it resets. The indexer only writes its quiet cursor about once an hour so the database can sleep. If usage is still high, look for something polling the database (an uptime check on `/health/ready` instead of `/health`, for example).
-4. Once the database is back, nothing else is needed: the indexer resumes from its saved cursor.
+4. Once the database is back, nothing else is needed: the indexer resumes from its saved cursor. Migrations apply on the next deploy or restart (Render, Manual Deploy, Restart service).
 
 ## Indexer not advancing
 

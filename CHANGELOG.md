@@ -17,6 +17,8 @@ All notable changes to this repo are listed here. The format follows [Keep a Cha
 - The indexer recovers on its own when its cursor is older than RPC retention, instead of failing on every poll.
 - The quiet cursor is saved, so restarts do not rescan days of empty ledgers, and it is saved hourly so serverless Postgres can sleep.
 - Repo links in the README now point to GitHub.
+- The API starts even when the database is unreachable, so `/health` answers and `/health/ready` reports the outage, instead of the service restarting in a loop. Other migration errors still stop the start.
+- The indexer waits longer after each failed poll, up to a minute, so an outage does not log an error every few seconds.
 
 ### Security
 
