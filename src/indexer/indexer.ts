@@ -20,8 +20,12 @@ export interface Indexer {
 }
 
 const PAGE_LIMIT = 200;
-/** Save the cursor on quiet polls at most this often (about 5 minutes of ledgers). */
-const QUIET_SAVE_EVERY = 60;
+/**
+ * Save the cursor on quiet polls at most this often (about an hour of ledgers). Serverless
+ * Postgres such as Neon sleeps after 5 idle minutes and bills while awake, so frequent
+ * writes keep it awake around the clock. An hour of ledgers is still cheap to rescan.
+ */
+const QUIET_SAVE_EVERY = 720;
 
 const RETENTION_ERROR = /startLedger must be within the ledger range: (\d+) - (\d+)/;
 
