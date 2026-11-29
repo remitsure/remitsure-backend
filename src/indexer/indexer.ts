@@ -41,6 +41,18 @@ export function oldestRetainedLedger(err: unknown): number | null {
   return match ? Number(match[1]) : null;
 }
 
+/** Longest wait between polls while ticks keep failing, for example while the database is down. */
+const MAX_BACKOFF_MS = 60_000;
+
+/**
+ * Delay before the next poll. Doubles with each failure in a row, capped at MAX_BACKOFF_MS,
+ * so an outage logs about one line a minute instead of one every poll.
+ */
+export function nextDelay(pollMs: number, failures: number): number {
+  if (failures <= 0) return pollMs;
+  return Math.min(pollMs * 2 ** failures, Math.max(pollMs, MAX_BACKOFF_MS));
+}
+
 /** Polls Soroban RPC for contract events and writes them to Postgres. */
 export function createIndexer(opts: IndexerOptions): Indexer {
   const server = new rpc.Server(opts.rpcUrl);
@@ -49,6 +61,7 @@ export function createIndexer(opts: IndexerOptions): Indexer {
   let running = false;
   let timer: NodeJS.Timeout | undefined;
   let inFlight: Promise<void> | undefined;
+  let failures = 0;
 
   async function resolveStartLedger(): Promise<number> {
     const saved = await loadCursor(opts.db, opts.contractId);
@@ -104,13 +117,30 @@ export function createIndexer(opts: IndexerOptions): Indexer {
     }
   }
 
+  function run(): Promise<void> {
+    return tick()
+      .then(() => {
+        if (failures > 0) opts.log.info({ failures }, "indexer recovered");
+        failures = 0;
+      })
+      .catch((err) => {
+        failures += 1;
+        opts.log.error(
+          { err, failures, retryInMs: nextDelay(opts.pollMs, failures) },
+          "indexer tick failed",
+        );
+      })
+      .finally(schedule);
+  }
+
   function schedule() {
     if (!running) return;
-    timer = setTimeout(() => {
-      inFlight = tick()
-        .catch((err) => opts.log.error({ err }, "indexer tick failed"))
-        .finally(schedule);
-    }, opts.pollMs);
+    timer = setTimeout(
+      () => {
+        inFlight = run();
+      },
+      nextDelay(opts.pollMs, failures),
+    );
   }
 
   return {
@@ -118,9 +148,7 @@ export function createIndexer(opts: IndexerOptions): Indexer {
       if (running) return;
       running = true;
       opts.log.info({ contractId: opts.contractId }, "indexer started");
-      inFlight = tick()
-        .catch((err) => opts.log.error({ err }, "indexer tick failed"))
-        .finally(schedule);
+      inFlight = run();
     },
     async stop() {
       running = false;
