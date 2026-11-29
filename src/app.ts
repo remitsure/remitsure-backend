@@ -33,7 +33,11 @@ export async function buildApp(deps: AppDeps) {
       .send(status >= 500 ? { error: "internal_error" } : { error: err.message });
   });
 
-  await app.register(healthRoutes, { checkDb: deps.checkDb, indexerStatus: deps.indexerStatus });
+  await app.register(healthRoutes, {
+    checkDb: deps.checkDb,
+    indexerStatus: deps.indexerStatus,
+    version: deps.version,
+  });
   await app.register(payeeRoutes, { repo: deps.repo });
   await app.register(remittanceRoutes, { repo: deps.repo });
 

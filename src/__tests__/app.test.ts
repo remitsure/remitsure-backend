@@ -20,6 +20,20 @@ describe("health", () => {
     expect(res.json()).toEqual({ status: "ok" });
   });
 
+  it("liveness reports the deployed version when it is known", async () => {
+    const res = await (
+      await buildApp({
+        repo: memoryRepo(),
+        corsOrigins: [],
+        rateLimit: false,
+        checkDb: async () => true,
+        indexerStatus: () => ({ lastLedger: null, running: false }),
+        version: "1.2.3",
+      })
+    ).inject("/health");
+    expect(res.json()).toEqual({ status: "ok", version: "1.2.3" });
+  });
+
   it("readiness reports a down database as 503", async () => {
     const res = await (
       await app(memoryRepo(), async () => {
