@@ -21,7 +21,9 @@ Render's free Postgres is suspended after 30 days, which is why the database liv
 | `INDEXER_START_LEDGER`  | The contract's deploy ledger, so the indexer backfills                                      |
 | `CORS_ORIGINS`          | The frontend URL, for example `https://remitsure-frontend.vercel.app,http://localhost:3000` |
 
-Every start runs `npx prisma migrate deploy` before the server, so migrations apply on deploy.
+Every start runs `scripts/start.sh`, which applies migrations with `npx prisma migrate deploy` and then starts the server. If the database cannot be reached, it starts anyway so `/health` answers and `/health/ready` reports `"db": false`. Any other migration error stops the start.
+
+If the service was created by hand instead of from the Blueprint, set the start command in the dashboard to `sh scripts/start.sh`.
 
 The full list of variables is in the [README](../README.md#environment-variables).
 
