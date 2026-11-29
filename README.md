@@ -43,15 +43,15 @@ All variables are parsed and validated by `src/config.ts`. `.env.example` lists 
 | ----------------------- | ------------------------------------- | -------- | -------------------------------------------- |
 | `PORT`                  | `4000`                                | No       | Port the API listens on                      |
 | `HOST`                  | `0.0.0.0`                             | No       | Interface the API binds to                   |
-| `LOG_LEVEL`             | `info`                                | No       | Pino log level: `fatal`–`trace`              |
+| `LOG_LEVEL`             | `info`                                | No       | Pino log level: `fatal` to `trace`           |
 | `CORS_ORIGINS`          | `http://localhost:3000`               | No       | Comma-separated allowed frontend origins     |
-| `DATABASE_URL`          | —                                     | Yes      | Postgres connection string                   |
+| `DATABASE_URL`          | none                                  | Yes      | Postgres connection string                   |
 | `STELLAR_NETWORK`       | `testnet`                             | No       | `testnet` or `mainnet`                       |
 | `SOROBAN_RPC_URL`       | `https://soroban-testnet.stellar.org` | No       | Soroban RPC endpoint                         |
-| `REMITSURE_CONTRACT_ID` | —                                     | No       | Soroban contract ID (starts with `C`)        |
+| `REMITSURE_CONTRACT_ID` | none                                  | No       | Soroban contract ID (starts with `C`)        |
 | `INDEXER_ENABLED`       | `true`                                | No       | Run the event indexer inside the API process |
 | `INDEXER_POLL_MS`       | `5000`                                | No       | Indexer poll interval in ms (minimum `1000`) |
-| `INDEXER_START_LEDGER`  | —                                     | No       | Ledger to start from; empty = latest ledger  |
+| `INDEXER_START_LEDGER`  | none                                  | No       | Ledger to start from; empty = latest ledger  |
 
 ## Docs
 
