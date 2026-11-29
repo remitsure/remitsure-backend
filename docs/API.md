@@ -11,7 +11,7 @@ Amounts are strings in the token's smallest unit (7 decimals for Stellar assets)
 Liveness. Does not touch the database, so it is safe for uptime pings.
 
 ```json
-{ "status": "ok" }
+{ "status": "ok", "version": "0.1.0" }
 ```
 
 ### `GET /health/ready`
